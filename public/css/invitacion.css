@@ -392,6 +392,25 @@ body.inv-bloqueo { overflow: hidden; }
 .inv-form__error { font-size: 13px; color: #c0392b; }
 .inv[data-tono="oscuro"] .inv-form__error { color: #f0938a; }
 
+/* RSVP: preguntas extra (solo si asiste) */
+.inv-rsvp-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding: 16px; border: 1px dashed var(--inv-linea); border-radius: var(--inv-radio); animation: inv-aparecer .35s var(--inv-ease); }
+.inv-rsvp-extra[hidden] { display: none; }
+.inv-rsvp-extra__campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--inv-texto); }
+.inv-rsvp-extra__campo:only-child, .inv-rsvp-extra__campo:has(.inv-opciones) { grid-column: 1 / -1; }
+.inv-rsvp-extra .inv-input { padding: 11px 14px; cursor: pointer; }
+.inv-opciones--fila { flex-direction: row; }
+.inv-opciones--fila .inv-opcion { flex: 1; padding: 11px 14px; font-weight: 400; }
+@keyframes inv-aparecer { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ══════════════════ REGALO ══════════════════ */
+
+.inv-regalos__cuenta { margin-top: 26px; }
+.inv-regalos__titular { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--inv-acento); }
+.inv-regalos__iban { margin-top: 12px; font-family: var(--inv-fuente-display); font-size: clamp(16px, 4.4vw, 22px); letter-spacing: .3px; line-height: 1.4; word-spacing: 2px; overflow-wrap: anywhere; }
+.inv-regalos__concepto { margin-top: 10px; font-size: 13px; color: var(--inv-suave); }
+.inv-regalos__cuenta .inv-acciones { margin-top: 20px; }
+.inv-regalos__lista { margin-top: 18px; }
+
 .inv-gracias { text-align: center; padding: 20px 0; }
 .inv-gracias[hidden] { display: none; }
 .inv-gracias p { font-family: var(--inv-fuente-display); font-size: 22px; font-style: italic; line-height: 1.5; color: var(--inv-acento); }

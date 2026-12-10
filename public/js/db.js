@@ -157,9 +157,26 @@ const DB = (() => {
   }
 
   // RSVP de invitado
-  async function enviarRSVP(bodaId, { nombre, asistencia, mensaje }) {
-    const { error } = await db.from('rsvps').insert({ boda_id: bodaId, nombre, asistencia, mensaje });
-    if (error) throw error;
+  // detalles: { adultos, ninos, autobus } (preguntas extra). Si la base de datos aún no tiene
+  // la columna "detalles" (falta fase7_rsvp_detalles.sql), se guardan dentro del mensaje.
+  async function enviarRSVP(bodaId, { nombre, asistencia, mensaje, detalles }) {
+    const fila = { boda_id: bodaId, nombre, asistencia, mensaje };
+    const hayDetalles = detalles && Object.keys(detalles).length > 0;
+    if (!hayDetalles) {
+      const { error } = await db.from('rsvps').insert(fila);
+      if (error) throw error;
+      return;
+    }
+    const { error } = await db.from('rsvps').insert({ ...fila, detalles });
+    if (!error) return;
+    if (!/detalles/i.test(error.message || '')) throw error;
+    const resumen = [
+      detalles.adultos != null ? 'Adultos: ' + detalles.adultos : '',
+      detalles.ninos != null ? 'Niños: ' + detalles.ninos : '',
+      detalles.autobus ? 'Autobús: ' + detalles.autobus : ''
+    ].filter(Boolean).join(' · ');
+    const { error: e2 } = await db.from('rsvps').insert({ ...fila, mensaje: '[' + resumen + ']' + (mensaje ? ' ' + mensaje : '') });
+    if (e2) throw e2;
   }
 
   // Respuestas del formulario personalizado

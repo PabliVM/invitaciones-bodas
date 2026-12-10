@@ -93,7 +93,9 @@ const DEMOS = (() => {
       dresscode: { activo: true, titulo: 'Dress code', texto: 'Etiqueta de verano. Os pedimos evitar el blanco.', subsecciones: [] },
       alojamiento: { activo: true, titulo: 'Alojamiento', texto: 'Hemos reservado habitaciones a precio especial en el hotel más cercano. Menciona nuestra boda al reservar.', subsecciones: [] },
       transporte: { activo: true, titulo: 'Transporte', texto: 'Habrá autobuses de ida y vuelta desde el centro de la ciudad.', subsecciones: [] },
-      rsvp: { activo: true, titulo: 'Confirma tu asistencia', fechaLimite: '2027-05-15', subsecciones: [] },
+      rsvp: { activo: true, titulo: 'Confirma tu asistencia', fechaLimite: '2027-05-15', subsecciones: [], preguntarAcompanantes: true, preguntarNinos: true, preguntarAutobus: true },
+      regalos: { activo: true, titulo: 'Regalo', texto: 'Vuestra presencia es nuestro mejor regalo. Si además queréis tener un detalle con nosotros, os dejamos nuestro número de cuenta.',
+        titular: novia + ' y ' + novio, iban: 'ES9121000418450200051332', concepto: 'Boda ' + novia + ' y ' + novio, listaUrl: '', listaTexto: 'Ver lista de bodas', subsecciones: [] },
       mensaje: { activo: true, titulo: 'Mensaje final', texto: 'Vuestra presencia es el mejor regalo. ¡Os esperamos!', subsecciones: [] },
       formulario: {
         activo: true, titulo: 'Cuéntanos', descripcion: 'Nos ayuda a preparar cada detalle.', textoBtnEnviar: 'Enviar respuestas',
@@ -106,7 +108,7 @@ const DEMOS = (() => {
       },
       saveTheDate: { titulo: 'Save the date', texto: 'Reservad la fecha. La invitación formal llegará más adelante.', mostrarLugar: true },
       secciones_extra: [],
-      orden_secciones: ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'formulario', 'mensaje']
+      orden_secciones: ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'formulario', 'regalos', 'mensaje']
     };
   }
 

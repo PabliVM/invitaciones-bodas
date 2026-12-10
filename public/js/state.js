@@ -63,8 +63,14 @@ const STATE = (() => {
       dresscode: { activo: true, titulo: 'Dress code', texto: 'Elegante. Tonos claros bienvenidos.', subsecciones: [] },
       alojamiento: { activo: false, titulo: 'Alojamiento', texto: '', subsecciones: [] },
       transporte: { activo: false, titulo: 'Transporte', texto: '', subsecciones: [] },
+      // Regalo: número de cuenta (con botón "Copiar") y/o enlace a la lista de bodas
+      regalos: {
+        activo: false, titulo: 'Regalo',
+        texto: 'Vuestra presencia es nuestro mejor regalo. Si además queréis tener un detalle con nosotros, os dejamos nuestro número de cuenta.',
+        titular: '', iban: '', concepto: '', listaUrl: '', listaTexto: 'Ver lista de bodas', subsecciones: []
+      },
       secciones_extra: [], // { uid, titulo, texto, subsecciones }
-      orden_secciones: ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'mensaje', 'formulario'], // predefinidas + 'extra_<uid>'
+      orden_secciones: ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'regalos', 'mensaje', 'formulario'], // predefinidas + 'extra_<uid>'
       formulario: {
         activo: false,
         titulo: 'Cuestionario',
@@ -76,6 +82,8 @@ const STATE = (() => {
       },
       rsvp: {
         activo: true, titulo: 'Confirma tu asistencia', email: '', subsecciones: [],
+        // Preguntas extra al confirmar que sí asisten
+        preguntarAcompanantes: false, preguntarNinos: false, preguntarAutobus: false,
         fechaLimite: limite.getFullYear() + '-' + String(limite.getMonth() + 1).padStart(2, '0') + '-' + String(limite.getDate()).padStart(2, '0')
       },
       mensaje: { activo: true, titulo: 'Mensaje final', texto: 'Vuestra presencia es el mejor regalo.', subsecciones: [] },
@@ -111,7 +119,7 @@ const STATE = (() => {
     const texto = v => (v == null ? '' : String(v));
     ['dia', 'mes', 'anio', 'hora'].forEach(k => { b.fecha[k] = texto(b.fecha[k]); });
     b.galeria.fotos = b.galeria.fotos.map(texto).map(s => s.trim()).filter(Boolean);
-    ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'mensaje'].forEach(id => {
+    ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'regalos', 'mensaje'].forEach(id => {
       if (!Array.isArray(b[id].subsecciones)) b[id].subsecciones = [];
     });
 
@@ -127,9 +135,11 @@ const STATE = (() => {
     const uids = b.secciones_extra.map(s => 'extra_' + s.uid);
 
     // Orden: traducir referencias antiguas, quitar duplicados/inexistentes, añadir lo que falte
-    const validas = ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'mensaje', 'formulario'];
+    const validas = ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'regalos', 'mensaje', 'formulario'];
     let orden = (Array.isArray(b.orden_secciones) ? b.orden_secciones : []).map(id => mapaViejo[id] && !uids.includes(id) ? mapaViejo[id] : id);
     orden = orden.filter((id, i) => orden.indexOf(id) === i && (validas.includes(id) || uids.includes(id)));
+    // Bodas anteriores a "Regalo": se coloca antes del mensaje final
+    if (!orden.includes('regalos') && orden.includes('mensaje')) orden.splice(orden.indexOf('mensaje'), 0, 'regalos');
     validas.concat(uids).forEach(id => { if (!orden.includes(id)) orden.push(id); });
     b.orden_secciones = orden;
 

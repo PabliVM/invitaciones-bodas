@@ -1184,3 +1184,16 @@ html body .campo.campo--fila { flex-direction: row !important; text-align: left;
 html body .campo--fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 html body .std-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 html body .preview-vista { margin-bottom: -6px; }
+
+/* Plantillas: miniatura real de la portada */
+html body .plantilla-btn { display: flex; flex-direction: column; text-align: left; }
+html body .plantilla-btn__preview--foto { position: relative; display: block; height: auto; aspect-ratio: 240 / 250; border-radius: 6px 6px 0 0; }
+@media (max-width: 700px) { html body .plantillas-grid { grid-template-columns: repeat(3, 1fr); } html body .plantilla-btn__desc { display: none; } }
+html body .plantilla-btn__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .6s var(--pm-ease); }
+html body .plantilla-btn:hover .plantilla-btn__img { transform: scale(1.04); }
+html body .plantilla-btn__check { position: absolute; top: 6px; right: 6px; display: none; width: 20px; height: 20px; border-radius: 50%; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #1a1413; background: var(--pm-gold); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+html body .plantilla-btn--activa .plantilla-btn__check { display: flex; }
+html body .plantilla-btn__pie { display: flex; flex-direction: column; gap: 1px; padding: 7px 9px 8px; }
+html body .plantilla-btn__nombre { font-size: 12px; font-weight: 600; color: var(--pm-text, #f4ede8); }
+html body .plantilla-btn__desc { font-size: 10.5px; color: var(--pm-muted); }
+html body .plantilla-btn--activa .plantilla-btn__nombre { color: var(--pm-gold-2); }

@@ -373,6 +373,74 @@
                 <label class="campo__label">Email</label>
                 <input type="email" class="campo__input" id="inp-rsvp-email" placeholder="boda@ejemplo.com" />
               </div>
+              <p class="campo__ayuda" style="margin:4px 0 8px">Preguntas extra (solo aparecen si el invitado marca que asiste):</p>
+              <div class="campo campo--horizontal">
+                <div>
+                  <label class="campo__label" for="chk-rsvp-acompanantes">Cuántos adultos vienen</label>
+                  <p class="campo__ayuda">Para saber el total de personas, no solo de respuestas.</p>
+                </div>
+                <label class="campo__toggle"><input type="checkbox" id="chk-rsvp-acompanantes" /><span class="campo__toggle-slider"></span></label>
+              </div>
+              <div class="campo campo--horizontal">
+                <div>
+                  <label class="campo__label" for="chk-rsvp-ninos">Cuántos niños vienen</label>
+                  <p class="campo__ayuda">Útil para el menú infantil y las sillas.</p>
+                </div>
+                <label class="campo__toggle"><input type="checkbox" id="chk-rsvp-ninos" /><span class="campo__toggle-slider"></span></label>
+              </div>
+              <div class="campo campo--horizontal">
+                <div>
+                  <label class="campo__label" for="chk-rsvp-autobus">Si usarán el autobús</label>
+                  <p class="campo__ayuda">Actívalo si hay transporte organizado.</p>
+                </div>
+                <label class="campo__toggle"><input type="checkbox" id="chk-rsvp-autobus" /><span class="campo__toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB: REGALO -->
+          <div class="eb-sub">
+            <div class="eb-sub__cab" onclick="toggleSub(this)">
+              <span class="eb-sub__icono">🎁</span>
+              <span class="eb-sub__titulo">Regalo</span>
+              <label class="campo__toggle eb-sub__toggle" onclick="event.stopPropagation()"><input type="checkbox" id="chk-regalos" /><span class="campo__toggle-slider"></span></label> <button onclick="ORDEN.moverSeccion('regalos',-1)" class="eb-sub__mv" title="Subir">↑</button><button onclick="ORDEN.moverSeccion('regalos',1)" class="eb-sub__mv" title="Bajar">↓</button>
+              <span class="eb-chevron">▼</span>
+            </div>
+            <div class="eb-sub__body">
+              <div class="campo">
+                <label class="campo__label">Foto de esta sección</label>
+                <input type="url" class="campo__input" id="inp-foto-regalos" placeholder="https://…/foto.jpg" />
+                <p class="campo__ayuda">Solo en ordenador: aparece a la izquierda al llegar a esta sección. Si la dejas vacía, sigue la foto anterior.</p>
+              </div>
+              <div class="campo">
+                <label class="campo__label">Título</label>
+                <input type="text" class="campo__input" id="inp-titulo-regalos" placeholder="Regalo" />
+              </div>
+              <div class="campo">
+                <label class="campo__label">Texto</label>
+                <textarea class="campo__textarea" id="inp-regalos-texto" rows="3"></textarea>
+              </div>
+              <div class="campo">
+                <label class="campo__label">Número de cuenta (IBAN) <span class="campo__opcional">(opcional)</span></label>
+                <input type="text" class="campo__input" id="inp-regalos-iban" placeholder="ES00 0000 0000 0000 0000 0000" autocomplete="off" spellcheck="false" />
+                <p class="campo__ayuda">Los invitados verán un botón para copiarlo.</p>
+              </div>
+              <div class="campo">
+                <label class="campo__label">Titular <span class="campo__opcional">(opcional)</span></label>
+                <input type="text" class="campo__input" id="inp-regalos-titular" placeholder="Lucía García y Daniel Pérez" />
+              </div>
+              <div class="campo">
+                <label class="campo__label">Concepto sugerido <span class="campo__opcional">(opcional)</span></label>
+                <input type="text" class="campo__input" id="inp-regalos-concepto" placeholder="Boda Lucía y Daniel + tu nombre" />
+              </div>
+              <div class="campo">
+                <label class="campo__label">Enlace a la lista de bodas <span class="campo__opcional">(opcional)</span></label>
+                <input type="url" class="campo__input" id="inp-regalos-lista" placeholder="https://…" />
+              </div>
+              <div class="campo">
+                <label class="campo__label">Texto del botón de la lista</label>
+                <input type="text" class="campo__input" id="inp-regalos-lista-texto" placeholder="Ver lista de bodas" />
+              </div>
             </div>
           </div>
 
@@ -695,12 +763,13 @@
       var actual = STATE.get().plantilla || 'clasica';
       grid.innerHTML = PLANTILLAS_DEF.map(function(p) {
         var activo = (actual === p.id) ? ' plantilla-btn--activa' : '';
-        return '<button class="plantilla-btn' + activo + '" id="plt-' + p.id + '" onclick="seleccionarPlantilla(\'' + p.id + '\')">' +
-          '<div class="plantilla-btn__preview"><div style="background:' + p.colores[0] + ';flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:6px">' +
-          '<div style="font-size:8px;font-weight:700;color:' + p.colores[1] + ';margin-bottom:2px">' + p.nombre + '</div>' +
-          '<div style="width:100%;height:1px;background:' + p.colores[1] + ';opacity:.4"></div>' +
-          '<div style="font-size:7px;color:' + p.colores[2] + ';margin-top:2px;opacity:.6">' + p.desc + '</div>' +
-          '</div></div></button>';
+        // Miniatura real de la portada de cada modelo (assets/plantillas/<id>.jpg)
+        return '<button class="plantilla-btn' + activo + '" id="plt-' + p.id + '" onclick="seleccionarPlantilla(\'' + p.id + '\')" title="' + p.nombre + ' · ' + p.desc + '">' +
+          '<span class="plantilla-btn__preview plantilla-btn__preview--foto" style="background:' + p.colores[0] + '">' +
+          '<img class="plantilla-btn__img" src="/assets/plantillas/' + p.id + '.jpg" alt="" loading="lazy" onerror="this.remove()" />' +
+          '<span class="plantilla-btn__check" aria-hidden="true">✓</span></span>' +
+          '<span class="plantilla-btn__pie"><span class="plantilla-btn__nombre">' + p.nombre + '</span><span class="plantilla-btn__desc">' + p.desc + '</span></span>' +
+          '</button>';
       }).join('');
     }
 

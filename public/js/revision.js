@@ -56,7 +56,7 @@ const REVISION = (() => {
     // Fotos
     if (vacio(b.fotoCabecera)) avi('No hay foto de portada', 'inp-foto-cabecera');
     const fotos = [['inp-foto-cabecera', b.fotoCabecera]];
-    ['historia', 'galeria', 'evento', 'dresscode', 'rsvp', 'mensaje', 'alojamiento', 'transporte'].forEach(id => {
+    ['historia', 'galeria', 'evento', 'dresscode', 'rsvp', 'regalos', 'mensaje', 'alojamiento', 'transporte'].forEach(id => {
       if (b[id] && b[id].foto) fotos.push(['inp-foto-' + id, b[id].foto]);
     });
     (b.galeria.fotos || []).forEach(u => fotos.push(['inp-galeria', u]));
@@ -87,6 +87,14 @@ const REVISION = (() => {
         if (fechaOk && lim > fecha) err('La fecha límite para confirmar es posterior a la boda', 'inp-rsvp-fecha');
         else if (lim < new Date(new Date().toDateString())) avi('La fecha límite para confirmar ya ha pasado', 'inp-rsvp-fecha');
       }
+    }
+
+    // Regalo
+    if (activa(b.regalos)) {
+      const iban = String(b.regalos.iban || '').replace(/\s+/g, '');
+      if (!iban && vacio(b.regalos.listaUrl)) avi('Regalo está activo pero sin número de cuenta ni lista de bodas', 'inp-regalos-iban');
+      else if (iban && !/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/i.test(iban)) err('El número de cuenta no parece un IBAN válido (ej. ES00 0000…)', 'inp-regalos-iban');
+      if (!vacio(b.regalos.listaUrl) && !esUrl(b.regalos.listaUrl)) err('El enlace de la lista de bodas no es válido', 'inp-regalos-lista');
     }
 
     // Textos de secciones activas

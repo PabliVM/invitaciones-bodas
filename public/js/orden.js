@@ -8,11 +8,11 @@ const ORDEN = (() => {
   const ETIQUETAS = {
     historia: 'Historia', galeria: 'Galería', evento: 'El evento', dresscode: 'Dress code',
     alojamiento: 'Alojamiento', transporte: 'Transporte', rsvp: 'Confirmar asistencia',
-    mensaje: 'Mensaje final', formulario: 'Cuestionario'
+    regalos: 'Regalo', mensaje: 'Mensaje final', formulario: 'Cuestionario'
   };
   const ICONOS = {
     historia: '📖', galeria: '📷', evento: '📍', dresscode: '👔', alojamiento: '🏨',
-    transporte: '🚌', rsvp: '✉️', mensaje: '💌', formulario: '📋'
+    transporte: '🚌', rsvp: '✉️', regalos: '🎁', mensaje: '💌', formulario: '📋'
   };
 
   let _timer = null;

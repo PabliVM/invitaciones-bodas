@@ -6,7 +6,7 @@ const EDITOR = (() => {
   let _bodaId = null;
 
   // Secciones con campo "Foto (URL)" → se guarda en boda[seccion].foto
-  const SECCIONES_CON_FOTO = ['historia', 'galeria', 'evento', 'dresscode', 'rsvp', 'mensaje', 'alojamiento', 'transporte'];
+  const SECCIONES_CON_FOTO = ['historia', 'galeria', 'evento', 'dresscode', 'rsvp', 'regalos', 'mensaje', 'alojamiento', 'transporte'];
 
   async function init() {
     PREVIEW.init();
@@ -112,6 +112,17 @@ const EDITOR = (() => {
     _setVal('inp-rsvp-fecha', boda.rsvp.fechaLimite);
     _setVal('inp-rsvp-email', boda.rsvp.email);
     _setCheck('chk-rsvp', boda.rsvp.activo);
+    _setCheck('chk-rsvp-acompanantes', boda.rsvp.preguntarAcompanantes);
+    _setCheck('chk-rsvp-ninos', boda.rsvp.preguntarNinos);
+    _setCheck('chk-rsvp-autobus', boda.rsvp.preguntarAutobus);
+    _setCheck('chk-regalos', boda.regalos.activo);
+    _setVal('inp-titulo-regalos', boda.regalos.titulo || 'Regalo');
+    _setVal('inp-regalos-texto', boda.regalos.texto);
+    _setVal('inp-regalos-iban', boda.regalos.iban);
+    _setVal('inp-regalos-titular', boda.regalos.titular);
+    _setVal('inp-regalos-concepto', boda.regalos.concepto);
+    _setVal('inp-regalos-lista', boda.regalos.listaUrl);
+    _setVal('inp-regalos-lista-texto', boda.regalos.listaTexto);
     _setVal('inp-titulo-mensaje', boda.mensaje.titulo || 'Mensaje final');
     _setVal('inp-mensaje', boda.mensaje.texto);
     _setCheck('chk-mensaje', boda.mensaje.activo);
@@ -200,7 +211,7 @@ const EDITOR = (() => {
     on('chk-transporte', 'transporte.activo');
 
     // Sync orden cuando cambia activo de alojamiento/transporte
-    ['chk-alojamiento','chk-transporte'].forEach(function(id) {
+    ['chk-alojamiento','chk-transporte','chk-regalos'].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener('change', function() {
         if (typeof ORDEN !== 'undefined') setTimeout(ORDEN.sincronizar, 100);
@@ -211,6 +222,17 @@ const EDITOR = (() => {
     on('inp-rsvp-fecha', 'rsvp.fechaLimite');
     on('inp-rsvp-email', 'rsvp.email');
     on('chk-rsvp', 'rsvp.activo');
+    on('chk-rsvp-acompanantes', 'rsvp.preguntarAcompanantes');
+    on('chk-rsvp-ninos', 'rsvp.preguntarNinos');
+    on('chk-rsvp-autobus', 'rsvp.preguntarAutobus');
+    on('chk-regalos', 'regalos.activo');
+    on('inp-titulo-regalos', 'regalos.titulo');
+    on('inp-regalos-texto', 'regalos.texto');
+    on('inp-regalos-iban', 'regalos.iban');
+    on('inp-regalos-titular', 'regalos.titular');
+    on('inp-regalos-concepto', 'regalos.concepto');
+    on('inp-regalos-lista', 'regalos.listaUrl');
+    on('inp-regalos-lista-texto', 'regalos.listaTexto');
     on('inp-mensaje', 'mensaje.texto');
     on('chk-mensaje', 'mensaje.activo');
     on('inp-color-primario', 'estilos.colorPrimario');

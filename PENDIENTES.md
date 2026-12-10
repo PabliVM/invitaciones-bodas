@@ -14,6 +14,7 @@ Lista de lo que queda por hacer o decidir por tu parte. Marca con `[x]` lo que v
   - [x] `supabase/fase4_musica.sql` (subir canciones)
   - [x] `supabase/fase5_planes.sql` (plan Completa en las solicitudes)
   - [ ] `supabase/fase6_antispam.sql` (límite de respuestas de invitados)
+  - [ ] `supabase/fase7_rsvp_detalles.sql` (adultos, niños y autobús en las confirmaciones)
 - [ ] **Vercel → Environment Variables:** `SUPABASE_SERVICE_ROLE_KEY` = clave `service_role` (Supabase → API Keys → pestaña *Legacy*). Marcar **Sensitive**. Después **Redeploy**.
 - [ ] **Supabase → Authentication → URL Configuration:**
   - Site URL: `https://invitaciones-bodas-pablivms-projects.vercel.app`

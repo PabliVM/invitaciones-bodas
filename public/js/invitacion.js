@@ -5,10 +5,10 @@
 const INVITACION = (() => {
 
   const PLANTILLAS = ['clasica', 'floral', 'moderna', 'mediterranea', 'deco', 'acuarela', 'revista', 'boho'];
-  const PREDEFINIDAS = ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'mensaje'];
+  const PREDEFINIDAS = ['historia', 'galeria', 'evento', 'dresscode', 'alojamiento', 'transporte', 'rsvp', 'regalos', 'mensaje'];
   const ETIQUETAS = {
     portada: 'Inicio', historia: 'Historia', galeria: 'Galería', evento: 'Evento', dresscode: 'Dress code',
-    alojamiento: 'Alojamiento', transporte: 'Transporte', rsvp: 'Asistencia', mensaje: 'Mensaje', formulario: 'Cuestionario'
+    alojamiento: 'Alojamiento', transporte: 'Transporte', rsvp: 'Asistencia', regalos: 'Regalo', mensaje: 'Mensaje', formulario: 'Cuestionario'
   };
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -309,11 +309,48 @@ const INVITACION = (() => {
           '<label class="inv-opcion"><input type="radio" name="asistencia" value="si" required /><span>Asistiré con alegría</span></label>' +
           '<label class="inv-opcion"><input type="radio" name="asistencia" value="no" /><span>No podré asistir</span></label>' +
         '</div>' +
+        rsvpExtras(sec) +
         '<textarea class="inv-input" name="mensaje" rows="3" placeholder="Mensaje para ' + esc(textos(boda).para) + ' (opcional)"></textarea>' +
         '<p class="inv-form__error" hidden></p>' +
         '<button class="inv-btn inv-btn--lleno" type="submit">' + (preview ? 'Confirmar (vista previa)' : 'Confirmar asistencia') + '</button>' +
       '</form>' +
       '<div class="inv-gracias" hidden><span class="inv-orn" aria-hidden="true"></span><p></p></div>' +
+      subsecciones(sec.subsecciones));
+  }
+
+  // Preguntas que solo aparecen al marcar "Asistiré"
+  function rsvpExtras(sec) {
+    const numero = (nombre, etiqueta, min, max) => '<label class="inv-rsvp-extra__campo"><span>' + etiqueta + '</span>' +
+      '<select class="inv-input" name="' + nombre + '">' +
+      Array.from({ length: max - min + 1 }, (_, i) => '<option value="' + (min + i) + '">' + (min + i) + '</option>').join('') +
+      '</select></label>';
+    let html = '';
+    if (sec.preguntarAcompanantes) html += numero('adultos', 'Adultos (contigo)', 1, 10);
+    if (sec.preguntarNinos) html += numero('ninos', 'Niños', 0, 10);
+    if (sec.preguntarAutobus) html += '<div class="inv-rsvp-extra__campo"><span>¿Usaréis el autobús?</span><div class="inv-opciones inv-opciones--fila">' +
+      '<label class="inv-opcion"><input type="radio" name="autobus" value="si" /><span>Sí</span></label>' +
+      '<label class="inv-opcion"><input type="radio" name="autobus" value="no" /><span>No</span></label></div></div>';
+    return html ? '<div class="inv-rsvp-extra" hidden>' + html + '</div>' : '';
+  }
+
+  // IBAN agrupado de 4 en 4 para leerlo bien
+  function ibanBonito(iban) {
+    return String(iban || '').replace(/\s+/g, '').toUpperCase().replace(/(.{4})(?=.)/g, '$1 ');
+  }
+
+  function regalos(sec) {
+    const iban = ibanBonito(sec.iban);
+    const lista = url(sec.listaUrl);
+    return seccion('regalos', 'regalos', sec.foto,
+      cabecera(sec.titulo || 'Regalo') +
+      (sec.texto ? '<p class="inv-cita">' + parrafos(sec.texto) + '</p>' : '') +
+      (iban ? '<div class="inv-tarjeta inv-regalos__cuenta">' +
+        (sec.titular ? '<p class="inv-regalos__titular">' + esc(sec.titular) + '</p>' : '') +
+        '<p class="inv-regalos__iban">' + esc(iban) + '</p>' +
+        (sec.concepto ? '<p class="inv-regalos__concepto">Concepto: ' + esc(sec.concepto) + '</p>' : '') +
+        '<div class="inv-acciones"><button type="button" class="inv-btn" data-copiar="' + esc(iban.replace(/ /g, '')) + '">Copiar número de cuenta</button></div>' +
+      '</div>' : '') +
+      (lista ? '<div class="inv-acciones inv-regalos__lista"><a class="inv-btn inv-btn--linea" href="' + lista + '" target="_blank" rel="noopener">' + esc(sec.listaTexto || 'Ver lista de bodas') + '</a></div>' : '') +
       subsecciones(sec.subsecciones));
   }
 
@@ -372,6 +409,7 @@ const INVITACION = (() => {
       case 'alojamiento': return texto('alojamiento', sec, 'Alojamiento');
       case 'transporte':  return texto('transporte', sec, 'Transporte');
       case 'rsvp':        return rsvp(sec, preview, boda);
+      case 'regalos':     return regalos(sec);
       case 'mensaje':     return mensaje(sec, boda);
       case 'formulario':  return formulario(boda.formulario, preview);
     }
@@ -626,9 +664,38 @@ const INVITACION = (() => {
     e.hidden = !txt;
   }
 
+  function copiar(btn) {
+    const txt = btn.dataset.copiar;
+    const hecho = () => {
+      const antes = btn.dataset.texto || btn.textContent;
+      btn.dataset.texto = antes;
+      btn.textContent = '¡Copiado!';
+      setTimeout(() => { btn.textContent = antes; }, 2000);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(hecho, () => copiarViejo(txt) && hecho());
+    } else if (copiarViejo(txt)) hecho();
+  }
+  function copiarViejo(txt) {
+    const t = document.createElement('textarea');
+    t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    return ok;
+  }
+
   function iniciarFormularios(raiz, boda, opciones) {
     const p = boda.pareja || {};
     const fRsvp = raiz.querySelector('#rsvp-form');
+    // Preguntas extra: visibles solo si asiste
+    const extra = fRsvp && fRsvp.querySelector('.inv-rsvp-extra');
+    if (extra) fRsvp.addEventListener('change', e => {
+      if (e.target.name === 'asistencia') extra.hidden = e.target.value !== 'si';
+    });
+    // Botón "Copiar número de cuenta"
+    raiz.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', () => copiar(b)));
     if (fRsvp) fRsvp.addEventListener('submit', async e => {
       e.preventDefault();
       const nombre = fRsvp.nombre.value.trim();
@@ -640,7 +707,14 @@ const INVITACION = (() => {
       const txt = btn.textContent;
       btn.disabled = true; btn.textContent = 'Enviando…';
       try {
-        if (opciones.onRsvp) await opciones.onRsvp({ nombre, asistencia, mensaje: fRsvp.mensaje.value.trim() });
+        const detalles = {};
+        if (asistencia === 'si') {
+          if (fRsvp.adultos) detalles.adultos = +fRsvp.adultos.value;
+          if (fRsvp.ninos) detalles.ninos = +fRsvp.ninos.value;
+          const bus = fRsvp.querySelector('input[name="autobus"]:checked');
+          if (bus) detalles.autobus = bus.value;
+        }
+        if (opciones.onRsvp) await opciones.onRsvp({ nombre, asistencia, mensaje: fRsvp.mensaje.value.trim(), detalles });
         gracias(fRsvp, asistencia === 'si'
           ? '¡Gracias, ' + nombre.split(' ')[0] + '! ' + (p.novio || '') + ' y ' + (p.novia || '') + ' te esperan.'
           : 'Gracias por avisar, ' + nombre.split(' ')[0] + '. Te echaremos de menos.');
