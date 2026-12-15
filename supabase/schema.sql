@@ -1,4 +1,5 @@
--- Ejecutar en Supabase → SQL Editor
+-- Ejecutar en Supabase → SQL Editor. Se puede ejecutar varias veces.
+-- Instalación nueva: después ejecutar fase1_auth.sql … fase5_planes.sql en orden.
 
 create table if not exists weddings (
   id text primary key default gen_random_uuid()::text,
@@ -27,11 +28,8 @@ alter table weddings enable row level security;
 alter table rsvps enable row level security;
 alter table formularios enable row level security;
 
--- Sin login: acceso abierto a bodas (igual que antes con Firestore)
+-- Políticas: NO se crean aquí (están en fase1_auth.sql y fase3_web_novios.sql).
+-- Retira el acceso abierto de la versión antigua por si existiera. No toca datos ni otras políticas.
 drop policy if exists "weddings_all" on weddings;
-create policy "weddings_all" on weddings for all to anon using (true) with check (true);
--- Invitados: solo pueden enviar
 drop policy if exists "rsvps_insert" on rsvps;
-create policy "rsvps_insert" on rsvps for insert to anon with check (true);
 drop policy if exists "formularios_insert" on formularios;
-create policy "formularios_insert" on formularios for insert to anon with check (true);
